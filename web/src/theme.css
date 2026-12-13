@@ -60,3 +60,12 @@ button.active { background: var(--main); color: var(--bg); }
 .lb td:first-child { color: var(--sub); }
 .lb tr.me td { color: var(--main); }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+
+.admin .settings { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+.admin .settings label { display: flex; flex-direction: column; gap: 0.3rem; color: var(--sub); }
+.admin .settings label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+.admin select { font: inherit; color: var(--text); background: #2c2e31; border: none; border-radius: 6px; padding: 0.5rem; }
+.admin :disabled { opacity: 0.4; cursor: not-allowed; }
+.admin .stop { color: var(--error); }
+.admin .lb { max-width: none; }
+.admin .lb td { font-size: 1.5rem; padding: 0.4rem 0.8rem; }
