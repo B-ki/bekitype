@@ -34,8 +34,17 @@ describe("engine", () => {
     const ok = type(newEngine(words, null), ["a", "Enter"]);
     expect(correctChars(ok)).toBe(2);
     const bad = type(newEngine(words, null), ["a", " "]);
-    expect(correctChars(bad)).toBe(0);
+    expect(correctChars(bad)).toBe(1);
     expect(typedChars(bad)).toBe(2);
+  });
+  it("Enter on a space-separated word is a wrong sep", () => {
+    const e = type(newEngine([w("ab"), w("cd")], null), ["a", "b", "Enter"]);
+    expect(correctChars(e)).toBe(2);
+    expect(typedChars(e)).toBe(3);
+  });
+  it("Backspace alone does not start the run", () => {
+    const e = press(newEngine([w("ab")], null), "Backspace", 42);
+    expect(e.startedAt).toBeNull();
   });
   it("extra chars make the word wrong", () => {
     const e = type(newEngine([w("ab"), w("cd")], null), chars("abx "));
