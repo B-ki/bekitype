@@ -51,5 +51,6 @@ func main() {
 	h := server.New(server.Config{SitePassword: site, AdminPassword: admin, Secret: secret, Hub: hub}, g, st, static)
 	addr := "0.0.0.0:" + env("PORT", "8080")
 	log.Printf("keyrace listening on %s", addr)
-	log.Fatal(http.ListenAndServe(addr, h))
+	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(srv.ListenAndServe())
 }

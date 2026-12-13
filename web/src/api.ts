@@ -40,15 +40,29 @@ export function connectWs(onMsg: (m: WsMsg) => void): () => void {
   let ws: WebSocket;
   let closed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let fails = 0;
+  // A restarted server with a new secret invalidates cookies: back to the gate.
+  const checkSession = () =>
+    fetch("/api/me").then(
+      async (r) => {
+        if (r.status === 401 || (r.ok && !((await r.json()) as Me).pseudo)) location.reload();
+      },
+      () => {},
+    );
   const open = () => {
     ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    ws.onopen = () => {
+      fails = 0;
+    };
     ws.onmessage = (ev) => {
       const m = JSON.parse(ev.data as string) as WsMsg;
       if (m.type === "round") clockOffset = m.round.serverNow - Date.now();
       onMsg(m);
     };
     ws.onclose = () => {
-      if (!closed) timer = setTimeout(open, 1000);
+      if (closed) return;
+      if (++fails >= 3) void checkSession();
+      timer = setTimeout(open, 1000);
     };
   };
   open();

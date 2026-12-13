@@ -79,9 +79,11 @@ cd web && npm run test
 Same image. Keep a single instance, because game state is in memory:
 
 ```
-gcloud run deploy keyrace --source . --max-instances=1 --port 8080 \
+gcloud run deploy keyrace --source . --max-instances=1 --port 8080 --allow-unauthenticated \
   --set-env-vars SITE_PASSWORD=...,ADMIN_PASSWORD=...,SESSION_SECRET=...
 ```
+
+`--allow-unauthenticated` is needed so browsers can reach the service; the app has its own password gate.
 
 The SQLite file is ephemeral: data is lost when the instance shuts down.
 
