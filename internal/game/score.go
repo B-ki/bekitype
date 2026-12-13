@@ -109,7 +109,7 @@ func ValidateRun(in RunInput, r RoundInfo, now time.Time) (Score, error) {
 	if in.RoundID != r.ID {
 		return Score{}, ErrNoRound
 	}
-	if !r.Running && (!in.CutByBell || now.After(r.EndsAt.Add(bellGrace))) {
+	if !r.Running && now.After(r.EndsAt.Add(bellGrace)) {
 		return Score{}, ErrRoundOver
 	}
 	if in.CutByBell && in.DurationMs < minCutMs {

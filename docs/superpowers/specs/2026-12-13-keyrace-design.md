@@ -127,7 +127,7 @@ Round leaderboard = per player, best run ordered by `wpm DESC, accuracy DESC`.
 
 - Client sends per run: `correct_chars`, `typed_chars`, `duration_ms`, `cut_by_bell`.
 - Server computes `wpm = correct_chars / 5 / (duration_ms / 60000)` and `accuracy = correct_chars / typed_chars`.
-- Server rejects: bell-cut run shorter than 5 s; round not running (with a 2 s grace after `ends_at` for network latency, only if `cut_by_bell`), `duration_ms` above run limit + 1 s, `wpm > 250`.
+- Server rejects: bell-cut run shorter than 5 s; round not running (with a 2 s grace after `ends_at` for network latency, applied to every run), `duration_ms` above run limit + 1 s, `wpm > 250`.
 - Correct chars count follows monkeytype: characters of fully/partially correct words including spaces between correct words.
 
 ### 6.6 Real time

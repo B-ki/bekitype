@@ -83,11 +83,7 @@ func TestSubmitRunAfterFinishCutByBell(t *testing.T) {
 	r, _ := e.g.Start(st)
 	e.g.Stop()
 	e.clock = e.clock.Add(time.Second)
-	in := game.RunInput{RoundID: r.ID, CorrectChars: 50, TypedChars: 50, DurationMs: 6000}
-	if _, err := e.g.SubmitRun(pid, in); !errors.Is(err, game.ErrRoundOver) {
-		t.Fatalf("non-cut: want ErrRoundOver, got %v", err)
-	}
-	in.CutByBell = true
+	in := game.RunInput{RoundID: r.ID, CorrectChars: 50, TypedChars: 50, DurationMs: 6000, CutByBell: true}
 	sc, err := e.g.SubmitRun(pid, in)
 	if err != nil || sc.WPM != 100 {
 		t.Fatalf("cut run: %+v %v", sc, err)
@@ -177,16 +173,12 @@ func TestSubmitRunPastEndsAtWithoutTimer(t *testing.T) {
 	r, _ := e.g.Start(st)
 	in := game.RunInput{RoundID: r.ID, CorrectChars: 50, TypedChars: 50, DurationMs: 6000}
 	e.clock = r.EndsAt.Add(time.Second)
-	if _, err := e.g.SubmitRun(pid, in); !errors.Is(err, game.ErrRoundOver) {
-		t.Fatalf("non-cut: want ErrRoundOver, got %v", err)
-	}
-	in.CutByBell = true
 	if _, err := e.g.SubmitRun(pid, in); err != nil {
-		t.Fatalf("cut within grace: %v", err)
+		t.Fatalf("non-cut within grace: %v", err)
 	}
 	e.clock = r.EndsAt.Add(3 * time.Second)
 	if _, err := e.g.SubmitRun(pid, in); !errors.Is(err, game.ErrRoundOver) {
-		t.Fatalf("cut after grace: want ErrRoundOver, got %v", err)
+		t.Fatalf("non-cut after grace: want ErrRoundOver, got %v", err)
 	}
 }
 
