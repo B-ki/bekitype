@@ -44,8 +44,8 @@ export function connectWs(onMsg: (m: WsMsg) => void): () => void {
   // A restarted server with a new secret invalidates cookies: back to the gate.
   const checkSession = () =>
     fetch("/api/me").then(
-      async (r) => {
-        if (r.status === 401 || (r.ok && !((await r.json()) as Me).pseudo)) location.reload();
+      (r) => {
+        if (r.status === 401) location.reload();
       },
       () => {},
     );
