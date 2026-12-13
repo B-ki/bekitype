@@ -118,13 +118,18 @@ func (h *Hub) Handle(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.CloseNow()
 	c := &client{send: make(chan []byte, clientBuf)}
+	// Welcome + register in one critical section: no broadcast can slip between them.
+	h.mu.Lock()
 	if h.initial != nil {
 		for _, m := range h.initial() {
-			b, _ := json.Marshal(m)
-			c.send <- b
+			if b, err := json.Marshal(m); err == nil {
+				select {
+				case c.send <- b:
+				default: // buffer sized above the welcome count; never block under h.mu
+				}
+			}
 		}
 	}
-	h.mu.Lock()
 	h.clients[c] = struct{}{}
 	h.mu.Unlock()
 	defer func() {
