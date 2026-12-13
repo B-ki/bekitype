@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { clockOffset, submitRun } from "../api";
 import { pythonWords } from "../text/python";
 import { generateWords } from "../text/words";
@@ -106,29 +106,56 @@ export function TypingTest({ settings, round }: Props) {
     box.current.scrollTop = Math.max(0, cur.current.offsetTop - (code ? 3 : 1) * lh);
   });
 
+  const roundOver = () => Date.now() >= roundRef.current.endsAt - clockOffset;
+
+  const feed = (key: string) => {
+    check();
+    const e = eng.current;
+    if (!e || done.current || roundOver()) return;
+    const now = Date.now();
+    const next = press(e, key, now);
+    eng.current = next;
+    if (next.finished && next.startedAt !== null) end(next, now - next.startedAt, false);
+    rerender();
+  };
+
+  // Tab, Enter, Backspace, Space here; every other char (AltGr, dead keys) via onInput
   const onKeyDown = (ev: KeyboardEvent<HTMLInputElement>) => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === "Tab") {
       ev.preventDefault();
       tabArmed.current = true;
       return;
     }
-    if (ev.key === "Enter" && tabArmed.current) {
+    const armed = tabArmed.current;
+    tabArmed.current = false;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === "Enter" && armed) {
       ev.preventDefault();
-      restart();
+      if (!roundOver()) restart();
       return;
     }
-    tabArmed.current = false;
-    check();
-    const e = eng.current;
-    if (!e || done.current) return;
-    if (ev.key !== "Backspace" && ev.key !== "Enter" && ev.key.length !== 1) return;
+    if (ev.key !== "Backspace" && ev.key !== "Enter" && ev.key !== " ") return;
     ev.preventDefault();
-    const now = Date.now();
-    const next = press(e, ev.key, now);
-    eng.current = next;
-    if (next.finished && next.startedAt !== null) end(next, now - next.startedAt, false);
-    rerender();
+    if (ev.key === "Enter" && !code) return;
+    feed(ev.key);
+  };
+
+  // input value is the buffer: whichever of input / compositionend comes last finds it empty
+  const flush = () => {
+    const el = input.current;
+    if (!el) return;
+    const chars = el.value;
+    el.value = "";
+    for (const ch of chars) feed(ch);
+  };
+  const onInput = (ev: FormEvent<HTMLInputElement>) => {
+    const ne = ev.nativeEvent as InputEvent;
+    if (ne.isComposing) return;
+    if (ne.inputType?.startsWith("insertFrom")) {
+      ev.currentTarget.value = "";
+      return;
+    }
+    flush();
   };
 
   const e = eng.current;
@@ -149,8 +176,8 @@ export function TypingTest({ settings, round }: Props) {
         onPaste={(ev) => ev.preventDefault()}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        value=""
-        onChange={() => {}}
+        onInput={onInput}
+        onCompositionEnd={flush}
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}

@@ -7,7 +7,7 @@ import type { Entry, RoundState } from "../types";
 
 export function Play({ me }: { me?: number }) {
   const [round, setRound] = useState<RoundState | null>(null);
-  const [lb, setLb] = useState<{ roundId: number; entries: Entry[] } | null>(null);
+  const [lb, setLb] = useState<Lb>(null);
 
   useEffect(
     () =>
@@ -19,7 +19,7 @@ export function Play({ me }: { me?: number }) {
   );
 
   if (!round) return <p className="sub">connecting...</p>;
-  if (round.status !== "running") return <Waiting key={round.id + round.status} me={me} />;
+  if (round.status !== "running") return <Waiting key={round.id + round.status} me={me} lb={lb} />;
   return (
     <>
       <RoundBar round={round} />
@@ -29,7 +29,9 @@ export function Play({ me }: { me?: number }) {
   );
 }
 
-function Waiting({ me }: { me?: number }) {
+type Lb = { roundId: number; entries: Entry[] } | null;
+
+function Waiting({ me, lb }: { me?: number; lb: Lb }) {
   const [rounds, setRounds] = useState<RoundState[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -58,7 +60,7 @@ function Waiting({ me }: { me?: number }) {
             ))}
           </div>
           <p className="sub">{summary(rounds.find((r) => r.id === sel)!.settings)}</p>
-          <Leaderboard entries={entries} me={me} />
+          <Leaderboard entries={lb?.roundId === sel ? lb.entries : entries} me={me} />
         </>
       )}
     </>
