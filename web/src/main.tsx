@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
-
-function App() {
-  return <h1>keyrace</h1>;
-}
+import "@fontsource/roboto-mono";
+import "./theme.css";
+import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(<App />);
