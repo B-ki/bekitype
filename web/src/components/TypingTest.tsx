@@ -126,6 +126,7 @@ export function TypingTest({ settings, round }: Props) {
       tabArmed.current = true;
       return;
     }
+    if (ev.nativeEvent.isComposing || ev.key === "Process") return;
     const armed = tabArmed.current;
     tabArmed.current = false;
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -151,7 +152,7 @@ export function TypingTest({ settings, round }: Props) {
   const onInput = (ev: FormEvent<HTMLInputElement>) => {
     const ne = ev.nativeEvent as InputEvent;
     if (ne.isComposing) return;
-    if (ne.inputType?.startsWith("insertFrom")) {
+    if (ne.inputType === "insertFromPaste" || ne.inputType === "insertFromDrop") {
       ev.currentTarget.value = "";
       return;
     }
