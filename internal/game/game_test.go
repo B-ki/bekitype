@@ -105,8 +105,12 @@ func TestLeaderboardSorted(t *testing.T) {
 	e := newEnv(t)
 	a, b := e.player(t, "a"), e.player(t, "b")
 	r, _ := e.g.Start(st)
-	e.g.SubmitRun(a, game.RunInput{RoundID: r.ID, CorrectChars: 50, TypedChars: 50, DurationMs: 10000})
-	e.g.SubmitRun(b, game.RunInput{RoundID: r.ID, CorrectChars: 100, TypedChars: 100, DurationMs: 10000})
+	if _, err := e.g.SubmitRun(a, game.RunInput{RoundID: r.ID, CorrectChars: 50, TypedChars: 50, DurationMs: 10000}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.g.SubmitRun(b, game.RunInput{RoundID: r.ID, CorrectChars: 100, TypedChars: 100, DurationMs: 10000}); err != nil {
+		t.Fatal(err)
+	}
 	lb, _ := e.g.Leaderboard(r.ID)
 	if len(lb) != 2 || lb[0].Pseudo != "b" {
 		t.Fatalf("lb: %+v", lb)
@@ -164,5 +168,45 @@ func TestRestartRearmsTimer(t *testing.T) {
 	}
 	if c := g.Current(); c.Status != "finished" {
 		t.Fatalf("status %s", c.Status)
+	}
+}
+
+func TestSubmitRunPastEndsAtWithoutTimer(t *testing.T) {
+	e := newEnv(t)
+	pid := e.player(t, "ann")
+	r, _ := e.g.Start(st)
+	in := game.RunInput{RoundID: r.ID, CorrectChars: 50, TypedChars: 50, DurationMs: 6000}
+	e.clock = r.EndsAt.Add(time.Second)
+	if _, err := e.g.SubmitRun(pid, in); !errors.Is(err, game.ErrRoundOver) {
+		t.Fatalf("non-cut: want ErrRoundOver, got %v", err)
+	}
+	in.CutByBell = true
+	if _, err := e.g.SubmitRun(pid, in); err != nil {
+		t.Fatalf("cut within grace: %v", err)
+	}
+	e.clock = r.EndsAt.Add(3 * time.Second)
+	if _, err := e.g.SubmitRun(pid, in); !errors.Is(err, game.ErrRoundOver) {
+		t.Fatalf("cut after grace: want ErrRoundOver, got %v", err)
+	}
+}
+
+func TestStaleTimerCannotFinishNewerRound(t *testing.T) {
+	e := newEnv(t)
+	r1, _ := e.g.Start(st)
+	e.g.Stop()
+	r2, _ := e.g.Start(st)
+	e.g.AutoFinish(r1.ID)
+	if c := e.g.Current(); c.ID != r2.ID || c.Status != "running" {
+		t.Fatalf("stale callback finished newer round: %+v", c)
+	}
+}
+
+func TestStopEndsAtNotAfterPlannedEnd(t *testing.T) {
+	e := newEnv(t)
+	r, _ := e.g.Start(st)
+	e.clock = r.EndsAt.Add(time.Minute)
+	got, _ := e.g.Stop()
+	if !got.EndsAt.Equal(r.EndsAt) {
+		t.Fatalf("EndsAt %v, want %v", got.EndsAt, r.EndsAt)
 	}
 }

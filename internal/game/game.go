@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"log"
 	"sort"
 	"sync"
 	"time"
@@ -54,7 +55,9 @@ func New(repo Repo, now func() time.Time, onChange func(Event)) *Game {
 	if r.Status == "running" {
 		if d := r.EndsAt.Sub(now()); d > 0 {
 			g.arm(r.ID, d)
-		} else if repo.SetRoundStatus(r.ID, "finished", r.EndsAt) == nil {
+		} else if err := repo.SetRoundStatus(r.ID, "finished", r.EndsAt); err != nil {
+			log.Printf("game: recover round %d: %v", r.ID, err)
+		} else {
 			r.Status = "finished"
 		}
 	}
@@ -74,9 +77,11 @@ func (g *Game) autoFinish(id int64) {
 	}
 	err := g.finishLocked(g.cur.EndsAt)
 	g.mu.Unlock()
-	if err == nil {
-		g.onChange(Event{"round", id})
+	if err != nil {
+		log.Printf("game: auto-finish round %d: %v", id, err)
+		return
 	}
+	g.onChange(Event{"round", id})
 }
 
 // finishLocked persists "finished" then updates the in-memory round.
@@ -121,7 +126,11 @@ func (g *Game) Stop() (Round, error) {
 		g.mu.Unlock()
 		return Round{}, ErrNoRunningRound
 	}
-	if err := g.finishLocked(g.now()); err != nil {
+	end := g.now()
+	if g.cur.EndsAt.Before(end) {
+		end = g.cur.EndsAt
+	}
+	if err := g.finishLocked(end); err != nil {
 		g.mu.Unlock()
 		return Round{}, err
 	}
@@ -148,9 +157,11 @@ func (g *Game) SubmitRun(playerID int64, in RunInput) (Score, error) {
 		g.mu.Unlock()
 		return Score{}, ErrNoRound
 	}
-	info := RoundInfo{ID: g.cur.ID, Settings: g.cur.Settings, EndsAt: g.cur.EndsAt, Running: g.cur.Status == "running"}
-	g.mu.Unlock()
 	now := g.now()
+	// Time check too: the timer may not have fired yet, or may have failed to persist.
+	info := RoundInfo{ID: g.cur.ID, Settings: g.cur.Settings, EndsAt: g.cur.EndsAt,
+		Running: g.cur.Status == "running" && now.Before(g.cur.EndsAt)}
+	g.mu.Unlock()
 	sc, err := ValidateRun(in, info, now)
 	if err != nil {
 		return Score{}, err
