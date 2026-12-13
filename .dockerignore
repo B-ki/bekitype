@@ -1,0 +1,7 @@
+.git
+.superpowers
+.playwright-mcp
+.env
+*.db
+web/node_modules
+web/dist
