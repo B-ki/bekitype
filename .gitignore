@@ -1,0 +1,6 @@
+.superpowers/
+.env
+web/node_modules/
+web/dist/
+/keyrace
+*.db
