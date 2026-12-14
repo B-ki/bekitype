@@ -1,0 +1,12 @@
+services:
+  keyrace:
+    build: .
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    env_file: .env
+    volumes:
+      - keyrace-data:/data
+    restart: unless-stopped
+
+volumes:
+  keyrace-data:

@@ -1,0 +1,7 @@
+.superpowers/
+.env
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+/keyrace
+*.db

@@ -1,0 +1,71 @@
+:root {
+  --bg: #323437;
+  --main: #e2b714;
+  --sub: #646669;
+  --text: #d1d0c5;
+  --error: #ca4754;
+  --error-extra: #7e2a33;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Roboto Mono", monospace;
+}
+#root { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+h1 { color: var(--main); font-weight: 400; }
+button, input {
+  font: inherit;
+  color: var(--text);
+  background: #2c2e31;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+}
+button { cursor: pointer; color: var(--sub); }
+button:hover, button.active { color: var(--text); }
+button.active { background: var(--main); color: var(--bg); }
+.sub { color: var(--sub); }
+.error { color: var(--error); }
+
+.gate { display: flex; flex-direction: column; gap: 1rem; max-width: 320px; margin: 15vh auto; }
+
+.roundbar { display: flex; gap: 2rem; color: var(--sub); margin-bottom: 1.5rem; }
+.roundbar .clock { color: var(--main); margin-left: auto; }
+
+.typing { position: relative; margin-bottom: 2rem; }
+.typing .stats { color: var(--main); font-size: 1.4rem; height: 2rem; display: flex; gap: 2rem; }
+.typing input.hidden { position: absolute; opacity: 0; width: 0; height: 0; border: 0; padding: 0; }
+.text {
+  position: relative;
+  overflow: hidden;
+  white-space: pre-wrap;
+  font-size: 1.5rem;
+  line-height: 2.25rem;
+  color: var(--sub);
+  cursor: text;
+}
+.text.blur { filter: blur(4px); }
+.text .ok { color: var(--text); }
+.text .bad { color: var(--error); }
+.text .extra { color: var(--error-extra); }
+.text .wrong { text-decoration: underline var(--error); }
+.caret { border-left: 2px solid var(--main); margin-left: -1px; margin-right: -1px; }
+.hint { position: absolute; inset: 3rem 0 auto; text-align: center; z-index: 1; }
+.result { font-size: 1.4rem; color: var(--main); }
+
+.lb { border-collapse: collapse; width: 100%; max-width: 600px; }
+.lb td { padding: 0.3rem 0.8rem; }
+.lb td:first-child { color: var(--sub); }
+.lb tr.me td { color: var(--main); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+
+.admin .settings { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+.admin .settings label { display: flex; flex-direction: column; gap: 0.3rem; color: var(--sub); }
+.admin .settings label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+.admin select { font: inherit; color: var(--text); background: #2c2e31; border: none; border-radius: 6px; padding: 0.5rem; }
+.admin :disabled { opacity: 0.4; cursor: not-allowed; }
+.admin .stop { color: var(--error); }
+.admin .lb { max-width: none; }
+.admin .lb td { font-size: 1.5rem; padding: 0.4rem 0.8rem; }
