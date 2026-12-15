@@ -11,7 +11,7 @@ import type { Entry, RoundState, Settings } from "../types";
 
 const VALUES = { time: [10, 20, 30], words: [10, 25, 50] };
 const DEFAULTS: Settings = {
-  lang: "en", uppercase: false, numbers: false, symbols: false, content: "words",
+  lang: "en", uppercase: false, numbers: false, symbols: false, backtrack: false, content: "words",
   roundSeconds: 180, runMode: "time", runValue: 30,
 };
 
@@ -139,9 +139,9 @@ function SettingsForm({ running, setErr }: { running: boolean; setErr: (s: strin
   const [s, setS] = useState<Settings>(DEFAULTS);
   const set = (p: Partial<Settings>) => setS({ ...s, ...p });
   const py = s.content === "python";
-  const toggle = (k: "uppercase" | "numbers" | "symbols") => (
+  const toggle = (k: "uppercase" | "numbers" | "symbols" | "backtrack", disabled = py) => (
     <label>
-      <input type="checkbox" checked={s[k]} disabled={py} onChange={(e) => set({ [k]: e.target.checked })} /> {k}
+      <input type="checkbox" checked={s[k]} disabled={disabled} onChange={(e) => set({ [k]: e.target.checked })} /> {k}
     </label>
   );
   const submit = (e: FormEvent) => {
@@ -166,6 +166,7 @@ function SettingsForm({ running, setErr }: { running: boolean; setErr: (s: strin
       {toggle("uppercase")}
       {toggle("numbers")}
       {toggle("symbols")}
+      {toggle("backtrack", false)}
       <label>round (seconds, 30-900)
         <input type="number" min={30} max={900} value={s.roundSeconds}
           onChange={(e) => set({ roundSeconds: Number(e.target.value) })} />

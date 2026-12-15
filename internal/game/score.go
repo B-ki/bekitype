@@ -30,6 +30,7 @@ type Settings struct {
 	Uppercase    bool   `json:"uppercase"`
 	Numbers      bool   `json:"numbers"`
 	Symbols      bool   `json:"symbols"`
+	Backtrack    bool   `json:"backtrack"`
 	Content      string `json:"content"`
 	RoundSeconds int    `json:"roundSeconds"`
 	RunMode      string `json:"runMode"`

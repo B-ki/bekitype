@@ -16,7 +16,7 @@ func open(t *testing.T) *Store {
 	return s
 }
 
-var st = game.Settings{Lang: "en", Content: "words", RoundSeconds: 180, RunMode: "time", RunValue: 30}
+var st = game.Settings{Lang: "en", Content: "words", RoundSeconds: 180, RunMode: "time", RunValue: 30, Backtrack: true}
 
 func TestPseudoCaseInsensitive(t *testing.T) {
 	s := open(t)

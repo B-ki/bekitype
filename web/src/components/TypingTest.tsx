@@ -78,7 +78,7 @@ export function TypingTest({ settings, round }: Props) {
     rerender();
     makeWords(settings).then((ws) => {
       if (g !== gen.current) return;
-      eng.current = newEngine(ws, settings.runMode === "words" ? settings.runValue : null);
+      eng.current = newEngine(ws, settings.runMode === "words" ? settings.runValue : null, settings.backtrack);
       rerender();
     });
   };
