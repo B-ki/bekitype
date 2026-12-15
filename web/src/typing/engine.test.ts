@@ -63,4 +63,31 @@ describe("engine", () => {
     const e = press(newEngine([w("ab")], null), "a", 42);
     expect(e.startedAt).toBe(42);
   });
+  it("backspace on an empty word does not go back by default", () => {
+    for (const e0 of [newEngine([w("ab"), w("cd")], null), newEngine([w("ab"), w("cd")], null, undefined)]) {
+      const e = type(e0, ["a", "x", " ", "Backspace"]);
+      expect(e.index).toBe(1);
+    }
+  });
+  it("backtrack: backspace on an empty word returns to the previous word", () => {
+    const e = type(newEngine([w("ab"), w("cd")], null, true), ["a", "x", " ", "Backspace"]);
+    expect(e.index).toBe(0);
+    expect(e.typed[0]).toBe("ax");
+    const fixed = type(e, ["Backspace", "b", " "]);
+    expect(fixed.index).toBe(1);
+    expect(correctChars(fixed)).toBe(3);
+    expect(typedChars(fixed)).toBe(5);
+  });
+  it("backtrack: a wrong separator can be redone", () => {
+    const e = type(newEngine([w("ab", "\n"), w("cd")], null, true), ["a", "b", " ", "Backspace", "Enter"]);
+    expect(e.index).toBe(1);
+    expect(correctChars(e)).toBe(3);
+  });
+  it("backtrack: no-op on the first word and on a finished run", () => {
+    const first = type(newEngine([w("ab")], null, true), ["Backspace"]);
+    expect(first.index).toBe(0);
+    const done = type(newEngine([w("ab"), w("cd")], 1, true), ["a", "x", " ", "Backspace"]);
+    expect(done.finished).toBe(true);
+    expect(done.index).toBe(1);
+  });
 });
