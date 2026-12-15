@@ -1,5 +1,5 @@
 export type Settings = {
-  lang: "fr" | "en"; uppercase: boolean; numbers: boolean; symbols: boolean;
+  lang: "fr" | "en"; uppercase: boolean; numbers: boolean; symbols: boolean; backtrack: boolean;
   content: "words" | "python"; roundSeconds: number;
   runMode: "time" | "words"; runValue: number; // time: 10|20|30, words: 10|25|50
 };

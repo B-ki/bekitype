@@ -12,7 +12,7 @@ function mulberry32(a: number) {
 }
 const list = ["apple", "bridge", "cloud", "dance", "eagle", "forest"];
 const base: Settings = {
-  lang: "en", uppercase: false, numbers: false, symbols: false,
+  lang: "en", uppercase: false, numbers: false, symbols: false, backtrack: false,
   content: "words", roundSeconds: 180, runMode: "words", runValue: 50,
 };
 const gen = (o: Partial<Settings>) => generateWords(list, { ...base, ...o }, 500, mulberry32(7));

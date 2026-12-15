@@ -10,7 +10,7 @@ export function summary(s: Settings): string {
           .filter(Boolean)
           .join(" ");
   const run = s.runMode === "time" ? `${s.runValue} s runs` : `${s.runValue} words runs`;
-  return `${text} | ${run}`;
+  return `${text} | ${run}${s.backtrack ? " | backtrack" : ""}`;
 }
 
 export function RoundBar({ round }: { round: RoundState }) {
